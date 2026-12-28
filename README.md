@@ -12,6 +12,20 @@ Roblox Customer — приложение для Windows, которое позв
 
 Чтобы собрать комплект, вставьте ссылки на предметы. Готовую модель можно предварительно просмотреть в Studio и добавить прямо в сцену. Выбор предметов зависит от их доступности в Roblox и совместимости с выбранным типом модели. Интерфейс доступен на английском и русском языках. При первом запуске выбран английский язык.
 
+## Download from the console / Скачать через консоль
+
+Open a terminal in the folder where you want to save the project. With [Git](https://git-scm.com/downloads/win) installed, run the command below to download the repository.
+
+Открой терминал в папке, куда хочешь скачать проект. Если установлен [Git](https://git-scm.com/downloads/win), выполни команду ниже, чтобы скачать репозиторий.
+
+~~~powershell
+git clone https://github.com/shizuku-lobotomy/Roblox-Customer-Character.git
+~~~
+
+Open the downloaded folder and run **Roblox-Builder.cmd** with Node.js 22 or later installed. You can also [download the ZIP without Git](https://github.com/shizuku-lobotomy/Roblox-Customer-Character/releases/latest).
+
+В скачанной папке запусти **Roblox-Builder.cmd**. Для запуска нужен Node.js 22 или новее. Можно также [скачать ZIP без Git](https://github.com/shizuku-lobotomy/Roblox-Customer-Character/releases/latest).
+
 ## Запуск
 
 1. Установи [Node.js LTS](https://nodejs.org/) версии 22 или новее и [Roblox Studio](https://create.roblox.com/). Пакеты npm не нужны.
