@@ -1,6 +1,16 @@
 # Roblox Customer
 
-Локальный конструктор NPC для Roblox Studio под Windows. Собирает R6 и R15 по ссылкам на предметы Roblox, показывает временную модель и создаёт персонажа в выбранной карте. Интерфейс на английском и русском языках. При первом запуске выбран английский язык.
+**English**
+
+Roblox Customer is a Windows application for creating and customizing R6 and R15 non-player characters (NPCs) in Roblox Studio. Design characters for a wide range of roles by selecting a body type, skin tone and face, then combining compatible clothing, hairstyles and accessories from Roblox Marketplace.
+
+Paste item links to build an outfit, preview the character in Studio and add the finished model directly to your scene. Item availability and compatibility depend on Roblox and the selected rig. The interface supports English and Russian, with English selected on first launch.
+
+**Русский**
+
+Roblox Customer — приложение для Windows, которое позволяет создавать и настраивать неигровых персонажей (NPC) форматов R6 и R15 в Roblox Studio. Для каждой роли можно разработать индивидуальный образ, выбрав телосложение, оттенок кожи и лицо, а затем подобрав одежду, причёску и аксессуары из каталога Roblox Marketplace.
+
+Чтобы собрать комплект, вставьте ссылки на предметы. Готовую модель можно предварительно просмотреть в Studio и добавить прямо в сцену. Выбор предметов зависит от их доступности в Roblox и совместимости с выбранным типом модели. Интерфейс доступен на английском и русском языках. При первом запуске выбран английский язык.
 
 ## Запуск
 
