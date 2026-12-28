@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -111,7 +111,11 @@ button:disabled,select:disabled{opacity:1;color:#c5c1de;background:#363451}
   .rowhead:has(#bodyType){margin-top:10px}
 }
 footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-#instructions{margin-left:auto;color:var(--accent)}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:18px;margin-bottom:18px}
+.tools label{margin:0;color:var(--muted)}
+#instructions{margin-right:auto;color:var(--accent)}
+#language{width:auto}
+@media(max-width:500px){.tools label{position:absolute;clip-path:inset(100%)}.tools{gap:6px}#instructions,#language{padding:8px;font-size:15px}}
 #guide{width:min(650px,94vw);max-height:85dvh;padding:0;background:var(--panel);color:var(--text);border:2px solid #8277b9;box-shadow:0 6px #100e24}
 #guide::backdrop{background:#09081dcc}
 #guide .rowhead{position:sticky;top:0;background:var(--panel);padding:16px;border-bottom:2px solid var(--line)}
@@ -191,6 +195,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:14px;fl
 </form>
 </section>
 <section class="panel">
+<div class="tools"><button id="instructions" type="button" aria-haspopup="dialog">Инструкции</button><label for="language">Язык</label><select id="language"><option value="en">English</option><option value="ru">Русский</option></select></div>
 <h2>Lua-скрипт · <span id="rigTitle">R15</span></h2>
 <div id="targetBox" hidden><label for="studioTarget">Открытая карта в Studio</label><select id="studioTarget"></select></div>
 <button type="button" id="createNPC" class="primary" style="margin:12px 0">Создать персонажа</button>
@@ -202,7 +207,7 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:14px;fl
 <p>Вставь код в Command Bar в Roblox Studio и нажми Run. Новая модель появится рядом с точкой появления.</p>
 </section>
 </div>
-<footer>Roblox Customer · Локальный конструктор NPC<button id="instructions" type="button" aria-haspopup="dialog">Инструкции</button></footer>
+<footer>Roblox Customer · Локальный конструктор NPC</footer>
 <dialog id="guide" aria-labelledby="guideTitle">
 <div class="rowhead"><h2 id="guideTitle">Инструкции</h2><form method="dialog"><button>Закрыть</button></form></div>
 <details open><summary>1. С чего начать</summary>
@@ -519,7 +524,7 @@ async function sendStudio(create){
   if(!generated||!previewData){$('previewHint').textContent=$('status').textContent;return;}
   const data=previewData;
   if(!create){
-  generated=generated.slice(0,generated.lastIndexOf('\nlocal spawn ='))+previewLua;
+  generated=generated.slice(0,generated.lastIndexOf('\nlocal spawn ='))+(langPicker.value==='en'?previewLua.replace('Закрыть','Close'):previewLua);
   $('code').textContent=generated;
   $('download').disabled=true;
   $('status').textContent='Запасной вариант — скопировать команду в Command Bar.';
@@ -610,6 +615,13 @@ $('form').addEventListener('submit',e=>{
       'local origin = spawn and spawn.CFrame or CFrame.new(0, 0, 0)',
       'npc:PivotTo(origin * CFrame.new(6, 4, 0))','npc.Parent = workspace',
       'print("Персонаж создан:", npc.Name)');
+    if(langPicker.value==='en'){
+      const messages={'Выполни в Command Bar Roblox Studio':'Run in the Roblox Studio Command Bar','Неподдерживаемый тип предмета':'Unsupported item type','В наборе нет динамической головы':'No dynamic head in this bundle','Дважды выбран тип':'Duplicate slot','Для предмета нужен R15':'Item requires R15','Персонаж создан':'Character created'};
+      lines.forEach((line,i)=>{
+        if(line.startsWith('npc.Name = '))return;
+        for(const [ru,en] of Object.entries(messages))lines[i]=lines[i].replace(ru,en);
+      });
+    }
     $('code').className='';generated=lines.join('\n');$('code').textContent=generated;
     $('copy').disabled=false;$('download').disabled=false;$('status').textContent='Скрипт готов.';
   }catch(err){$('status').textContent=err.message;$('status').className='status bad';}
@@ -623,6 +635,235 @@ $('download').addEventListener('click',()=>{
   const filename=$('name').value.trim().replace(/\s+/g,'-').replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/[. ]+$/g,'')||'NPC';
   const a=document.createElement('a');a.href=url;a.download=filename+'.lua';a.click();URL.revokeObjectURL(url);
 });
+
+const english={
+  "Конструктор персонажа": "Character builder",
+  "Создай Lua-скрипт для нового NPC по ссылкам на предметы.": "Build a Roblox NPC from catalog links and export a Lua script.",
+  "Параметры": "Character settings",
+  "Имя модели": "Model name",
+  "Загрузить имена из .txt": "Load names from .txt",
+  "Отключить список": "Disconnect list",
+  "Каждое имя с новой строки, например «1. Анна» и «2. Илья».": "Enter one name per line, for example “1. Anna” and “2. Max”.",
+  "Риг": "Rig",
+  "Тело": "Body",
+  "Мужское · квадратное": "Male · blocky",
+  "Женское · квадратное": "Female · blocky",
+  "Пустое поле лица — Faceless. Ссылки необязательны.": "Leave the face blank for Faceless. All links are optional.",
+  "Волосы": "Hair",
+  "Лицо / голова": "Face / head",
+  "Рубашка": "Shirt",
+  "Штаны": "Pants",
+  "Цвет кожи": "Skin tone",
+  "Выбери оттенок кожи или добавь свой.": "Choose a skin tone or add your own.",
+  "＋ Свой цвет": "＋ Custom color",
+  "Удалить цвет": "Delete color",
+  "Сохранить цвет": "Save color",
+  "Свои цвета сохраняются в этом профиле браузера.": "Custom colors are saved in this browser profile.",
+  "Дополнительные предметы": "Extra items",
+  "+ Своя категория": "+ Add category",
+  "Сбросить имя и ссылки": "Clear name and links",
+  "Вставь ссылку в «Авто» или выбери тип вручную. Для наборов поддерживаются динамические головы.": "Paste a link in Auto mode or select a type. Bundle links are supported for dynamic heads.",
+  "Создать скрипт": "Generate script",
+  "Инструкции": "Instructions",
+  "Lua-скрипт ·": "Lua script ·",
+  "Открытая карта в Studio": "Open place in Studio",
+  "Создать персонажа": "Create character",
+  "Предпросмотр в Studio": "Preview in Studio",
+  "Для автоматического просмотра запусти Roblox-Builder.cmd и открой карту в Studio с плагином NPC Preview.": "For live previews, run Roblox-Builder.cmd and open a place in Studio with the NPC Preview plugin.",
+  "Нажми «Создать скрипт».": "Click “Generate script”.",
+  "Копировать": "Copy",
+  "Скачать .lua": "Download .lua",
+  "Вставь код в Command Bar в Roblox Studio и нажми Run. Новая модель появится рядом с точкой появления.": "Paste the code into the Roblox Studio Command Bar and click Run. The model will appear near the spawn point.",
+  "Roblox Customer · Локальный конструктор NPC": "Roblox Customer · Local NPC builder",
+  "Закрыть": "Close",
+  "1. С чего начать": "1. Getting started",
+  "Запусти Roblox-Builder.cmd и оставь сервер включённым. Открой карту в Roblox Studio в режиме редактирования. Для прямой связи нужен установленный плагин NPC Preview. Если Studio запросит разрешение на соединение с localhost, проверь имя плагина и разреши локальное подключение.": "Run Roblox-Builder.cmd and keep the server running. Open a place in Roblox Studio in edit mode. Direct integration requires the NPC Preview plugin. If Studio requests permission to connect to localhost, check the plugin name before allowing the local connection.",
+  "Задай имя, выбери тело и вставь ссылки. Сначала нажми «Предпросмотр в Studio». Когда образ готов, нажми «Создать персонажа».": "Enter a name, choose a body and paste your links. Click “Preview in Studio” to check the outfit, then “Create character” to add it to your place.",
+  "2. Как загрузить имена": "2. Loading names",
+  "Введи имя вручную или загрузи файл .txt в кодировке UTF-8. Каждое имя пиши с новой строки, например «1. Анна» и «2. Илья». Выбери номер справа или сотри имя целиком, чтобы перейти к следующему.": "Enter a name or load a UTF-8 .txt file with one name per line, such as “1. Anna” and “2. Max”. Choose a number or clear the entire field to move to the next name.",
+  "«Сбросить имя и ссылки» очистит все ссылки и перейдёт к следующему имени, сохранив оттенок кожи. Для ручного ввода нажми «Отключить список».": "“Clear name and links” clears item links and advances to the next name while keeping your skin tone. Click “Disconnect list” to return to manual entry.",
+  "3. Риг, тело и лицо": "3. Rig, body and face",
+  "R6 — классическое квадратное тело со стандартной головой. R15 — квадратное мужское или женское тело со сгибами в локтях и коленях. Для объёмной одежды, макияжа и динамических голов выбирай R15.": "R6 is a classic blocky body with a standard head. R15 offers blocky male and female bodies with elbows and knees. Use R15 for layered clothes, makeup and dynamic heads.",
+  "Оставь лицо пустым для Faceless в R15. Маска или очки надеваются поверх головы. Из ссылки на набор загружается только динамическая голова. Чтобы поменять торс или конечности, добавь отдельные предметы.": "Leave the face blank for Faceless on R15. Masks and glasses sit on top of the head. Only the dynamic head is loaded from a bundle link. Add individual items to replace the torso or limbs.",
+  "4. Как добавить одежду и аксессуары": "4. Adding clothes and accessories",
+  "Копируй полную ссылку со страницы предмета Roblox. Основные поля необязательны. Для классической рубашки и штанов нужны разные ссылки. Каждый предмет добавляй только один раз.": "Copy the full Roblox item URL. The main fields are optional. Use different links for your classic shirt and pants. Add each item only once.",
+  "Нажми «+ Своя категория» и вставь ссылку в режиме «Авто». Каталог определит тип по ID. Если ответ задерживается, тип проверит Studio. Для ручного выбора раскрой меню. После «Мимики» находится раздел «Дополнительно» с обувью, одеждой 3D, частями тела и другими вариантами.": "Click “+ Add category” and paste a link in Auto mode. Roblox identifies the item by ID. If the catalog is slow, Studio checks the type. To choose manually, open the menu. Expand “More” below “Mood” for shoes, layered clothing, body parts and other options.",
+  "5. Как сохранить свой цвет кожи": "5. Saving a skin tone",
+  "Выбери оттенок или нажми «＋ Свой цвет». Укажи цвет в палитре либо в формате #F8DCCB и нажми «Сохранить цвет». Чтобы убрать личный оттенок, выбери его и нажми «Удалить цвет». Палитра хранится в текущем браузере отдельно для каждого адреса страницы.": "Pick a swatch or click “＋ Custom color”. Use the picker or enter a value like #F8DCCB, then click “Save color”. To remove a custom color, select it and click “Delete color”. Palettes are stored separately for each page address in this browser.",
+  "6. Предпросмотр, создание и отмена": "6. Preview, creation and undo",
+  "Если открыто несколько карт, выбери нужную справа. Предпросмотр показывает временную модель. Стрелки поворачивают её, а «Закрыть» убирает окно. После изменения внешности нажми предпросмотр снова.": "If several places are open, select the target on the right. Preview displays a temporary model. Use the arrows to rotate it and Close to dismiss it. Click preview again after changing the outfit.",
+  "Наведи центр камеры Studio на землю. «Создать персонажа» добавляет нового NPC в Workspace и выделяет его. Если в центре камеры нет поверхности, персонаж появится перед камерой. Повторное нажатие создаст ещё одну модель. Для отмены нажми Ctrl+Z в Studio. Сохрани карту, чтобы оставить изменения.": "Aim the center of the Studio camera at the ground. “Create character” adds a new NPC to Workspace and selects it. If the camera sees no surface, the NPC appears in front of it. Each click creates another model. Press Ctrl+Z in Studio to undo. Save your place to keep changes.",
+  "7. Скрипт и устранение ошибок": "7. Scripts and troubleshooting",
+  "«Создать скрипт» готовит код для ручного запуска в Command Bar. Его можно скопировать или скачать. В имени файла пробелы заменяются дефисами. Если открыть HTML напрямую, доступен только ручной способ.": "“Generate script” prepares code for the Command Bar. Copy it or download it as a file. Spaces in the file name become hyphens. Opening the HTML directly only supports the manual workflow.",
+  "Нет связи? Проверь, что сервер запущен, карта открыта и тест игры остановлен. После установки плагина перезапусти Studio. Если модель не появилась, проверь Workspace и окно Output перед повторным нажатием. Частые причины — повтор одного ID, несовместимый риг или недоступный предмет.": "No connection? Check that the server is running, a place is open and playtesting has stopped. Restart Studio after installing the plugin. Check Workspace and Output before retrying. Common causes include duplicate IDs, incompatible rigs and unavailable items.",
+  "Классическая одежда": "Classic clothing",
+  "Футболка": "T-shirt",
+  "Аксессуары": "Accessories",
+  "Очки / лицо": "Glasses / face",
+  "Шея": "Neck",
+  "Плечи": "Shoulder",
+  "Спереди": "Front",
+  "На спине": "Back",
+  "На поясе": "Waist",
+  "Шляпы": "Hats",
+  "Шляпа": "Hat",
+  "Анимации": "Animations",
+  "Покой": "Idle",
+  "Ходьба": "Walk",
+  "Бег": "Run",
+  "Прыжок": "Jump",
+  "Падение": "Fall",
+  "Лазание": "Climb",
+  "Плавание": "Swim",
+  "Мимика": "Mood",
+  "Объёмная одежда": "Layered clothing",
+  "Футболка 3D": "3D T-shirt",
+  "Рубашка 3D": "3D shirt",
+  "Штаны 3D": "3D pants",
+  "Куртка": "Jacket",
+  "Свитер": "Sweater",
+  "Шорты": "Shorts",
+  "Платье / юбка": "Dress / skirt",
+  "Обувь": "Shoes",
+  "Левая обувь": "Left shoe",
+  "Правая обувь": "Right shoe",
+  "Голова и лицо": "Head and face",
+  "Голова": "Head",
+  "Динамическая голова": "Dynamic head",
+  "Классическое лицо": "Classic face",
+  "Брови": "Eyebrows",
+  "Ресницы": "Eyelashes",
+  "Макияж": "Makeup",
+  "Макияж лица": "Face makeup",
+  "Губы": "Lips",
+  "Глаза": "Eyes",
+  "Торс": "Torso",
+  "Левая рука": "Left arm",
+  "Правая рука": "Right arm",
+  "Левая нога": "Left leg",
+  "Правая нога": "Right leg",
+  "Эмоции": "Emotes",
+  "Эмоция": "Emote",
+  "Конструктор персонажа Roblox": "Roblox Character Builder",
+  "Номер имени": "Name number",
+  "Выбрать цвет кожи": "Choose skin tone",
+  "Цвет HEX": "HEX color",
+  "Ссылка на предмет": "Item URL",
+  "Последнее имя": "Last name",
+  "Очисти поле для перехода к следующему имени": "Clear the field to use the next name",
+  "Файл пуст.": "The file is empty.",
+  "В списке есть имя длиннее 80 символов.": "One of the names exceeds 80 characters.",
+  "Список закончился. Введи имя или загрузи новый файл.": "End of list. Enter a name or load a new file.",
+  "Список отключён.": "List disconnected.",
+  "Очень светлый бежевый": "Very light beige",
+  "Светлый персиковый": "Light peach",
+  "Светлый кремовый": "Light cream",
+  "Тёмно-коричневый": "Dark brown",
+  "Глубокий коричневый": "Deep brown",
+  "Свой цвет": "Custom color",
+  "Мой цвет": "My color",
+  "Не удалось загрузить личную палитру.": "Could not load your palette.",
+  "Введи цвет в формате #RRGGBB.": "Enter a color in #RRGGBB format.",
+  "Такой цвет уже есть в палитре.": "This color is already in your palette.",
+  "Цвет сохранён в этом профиле браузера.": "Color saved in this browser profile.",
+  "Хранилище недоступно. Цвет добавлен только до обновления страницы.": "Storage unavailable. Color saved until you refresh.",
+  "Цвет удалён из личной палитры.": "Color removed from your palette.",
+  "Хранилище недоступно. После обновления цвет может вернуться.": "Storage unavailable. This color may return after a refresh.",
+  "Только мужское тело и стандартная голова. Для женского тела выбери R15.": "Male body and standard head only. Choose R15 for a female body.",
+  "Категория": "Category",
+  "Удалить": "Remove",
+  "Авто": "Auto",
+  "Дополнительно": "More",
+  "Набор · поиск динамической головы в Studio": "Bundle · Studio will find the dynamic head",
+  "тип определится в Studio": "Studio will identify the item",
+  "Запрос к Roblox…": "Checking Roblox…",
+  "Этот тип нельзя надеть на NPC": "This item cannot be equipped on an NPC",
+  "Выбрано следующее имя. Ссылки очищены.": "Next name selected. Links cleared.",
+  "Имя и ссылки очищены.": "Name and links cleared.",
+  "Вставь полную ссылку Roblox": "Paste the full Roblox URL",
+  "Нужна HTTPS-ссылка Roblox": "Use an HTTPS Roblox URL",
+  "Нужна ссылка /catalog/ID или /bundles/ID": "Use a /catalog/ID or /bundles/ID URL",
+  "Для этого поля нужна ссылка /catalog/ID": "This field requires a /catalog/ID URL",
+  "Открой одну карту в Studio с плагином NPC Preview. Модель появится во временном окне.": "Open a place in Studio with NPC Preview. Preview shows a temporary model.",
+  "Выбери карту": "Select a place",
+  "Запасной вариант — скопировать команду в Command Bar.": "You can also copy the command into the Command Bar.",
+  "Для связи со Studio открой Roblox-Builder.cmd.": "Run Roblox-Builder.cmd to connect to Studio.",
+  "Ожидаю плагин в Studio…": "Waiting for the Studio plugin…",
+  "Карта сменилась. Проверь выбор и нажми ещё раз.": "The place changed. Check your selection and try again.",
+  "Выбери карту в списке.": "Choose a place from the list.",
+  "Нет связи с плагином. Открой карту в режиме редактирования и повтори.": "Plugin disconnected. Open a place in edit mode and try again.",
+  "Studio ещё обрабатывает предыдущий запрос.": "Studio is still processing the previous request.",
+  "Запрос заменён или сервер перезапущен.": "Request replaced or server restarted.",
+  "Предпросмотр открыт в Roblox Studio.": "Preview opened in Roblox Studio.",
+  "Studio не смогла собрать персонажа. Проверь Output.": "Studio could not build the character. Check Output.",
+  "Studio загружает модель…": "Studio is loading the model…",
+  "Нет ответа от NPC Preview. Проверь плагин и открытую карту.": "No response from NPC Preview. Check the plugin and open place.",
+  "Studio пока не подтвердила загрузку. Проверь сцену перед повтором.": "Studio has not confirmed loading. Check the scene before retrying.",
+  "Сервер недоступен. Перезапусти Roblox-Builder.cmd.": "Server unavailable. Restart Roblox-Builder.cmd.",
+  "Укажи имя модели": "Enter a model name",
+  "Предмет повторяется:": "Duplicate item:",
+  "Для этого предмета нужен R15.": "This item requires R15.",
+  "Укажи цвет в формате #RRGGBB": "Enter a color in #RRGGBB format",
+  "Скрипт готов.": "Script ready.",
+  "Скопировано.": "Copied.",
+  "Выдели код вручную.": "Select the code manually.",
+  "Язык": "Language"
+};
+const langPicker=$('language');
+try{langPicker.value=localStorage.getItem('npcBuilder.language')==='ru'?'ru':'en'}catch{}
+const originals=new WeakMap();
+function translateLabel(text){
+ const s=text.trim();
+ if(Object.hasOwn(english,s))return text.replace(s,english[s]);
+ const progress=s.match(/^(\d+) из (\d+) · (.+)$/);
+ if(progress)return progress[1]+' of '+progress[2]+' · '+translateLabel(progress[3]);
+ if(s.startsWith('«')&&s.endsWith('» добавлен в Workspace. Отменить в Studio — Ctrl+Z.'))return '“'+s.slice(1,s.lastIndexOf('»'))+'” added to Workspace. Press Ctrl+Z in Studio to undo.';
+ if(s.startsWith('ID '))return s.replace('тип определится в Studio','Studio will identify the item');
+ for(const separator of [' · ',' ▾',' #',': ']){
+  const i=s.indexOf(separator);
+  if(i<0)continue;
+  const cut=i+(separator===': '?1:0),prefix=s.slice(0,cut);
+  if(Object.hasOwn(english,prefix))return english[prefix]+s.slice(cut);
+ }
+ return text;
+}
+function localize(node){
+ if(!node.isConnected)return;
+ if(node.nodeType===3){
+  if(node.parentElement?.closest('script,style,svg,#code:not(.empty),#nameNumber,#studioTarget option:not([value=""])'))return;
+  const before=originals.get(node);
+  const original=before&&node.data===before.shown?before.original:node.data;
+  if(!/[а-яё]/i.test(original))return;
+  const shown=langPicker.value==='en'?translateLabel(original):original;
+  originals.set(node,{original,shown});
+  if(node.data!==shown)node.data=shown;
+ }else if(node.nodeType===1){
+  if(node.matches('script,style,svg'))return;
+  for(const key of ['aria-label','title']){
+   if(!node.hasAttribute(key))continue;
+   const attr=node.getAttributeNode(key);
+   const original=originals.get(attr)||attr.value;
+   originals.set(attr,original);
+   attr.value=langPicker.value==='en'?translateLabel(original):original;
+  }
+  node.childNodes.forEach(localize);
+ }
+}
+function applyLanguage(){
+ document.documentElement.lang=langPicker.value;
+ localize(document.documentElement);
+}
+langPicker.onchange=()=>{
+ try{localStorage.setItem('npcBuilder.language',langPicker.value)}catch{}
+ applyLanguage();
+};
+applyLanguage();
+new MutationObserver(records=>{
+ for(const record of records){
+  if(record.type==='characterData')localize(record.target);
+  else record.addedNodes.forEach(localize);
+ }
+}).observe(document.body,{childList:true,characterData:true,subtree:true});
 </script>
 </body>
 <!-- Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
